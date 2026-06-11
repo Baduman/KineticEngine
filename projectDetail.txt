@@ -1,0 +1,327 @@
+% ==========================================================
+% ==========================================================
+\section{Introduction}
+
+Computer graphics is a foundational discipline underlying modern animation, visual effects, games, and cinematic production. While end-user tools provide increasingly powerful abstractions, these abstractions often obscure the fundamental processes that transform mathematical representations into visual results. For students and developers aiming to understand and design rendering systems, this lack of transparency presents a significant learning barrier.
+
+This project addresses this issue by focusing on the design of a custom graphics engine developed from first principles. The engine is not intended to compete with full-scale commercial solutions, but rather to act as an educational and experimental platform where each stage of the graphics pipeline is explicitly modeled and controlled.
+
+A central motivation of the project is cinematic output. Unlike interactive game engines, where responsiveness and player input dominate design decisions, cinematic rendering prioritizes controlled motion, visual consistency, and reproducibility. Camera behavior, color composition, and time-based animation play a defining role in how a scene is perceived. This project adopts these priorities and embeds them directly into the system architecture.
+
+The final report expands upon the initial proposal prepared for the midterm examination. While the midterm focused on defining the project scope and objectives, this document provides a detailed analysis and design-oriented description of the system. The emphasis is placed on architectural structure, requirement specification, modeling techniques, and planned technologies, without presenting implementation results or experimental evaluations.
+
+
+% ==========================================================
+% ==========================================================
+\section{Project Definition, Aim, and Scope}
+
+\subsection{Project Definition}
+
+The proposed system is a modular graphics engine designed to generate stylized animations and video outputs through a deterministic rendering pipeline. The engine enables users to define three-dimensional scenes composed of geometric objects, cameras, and visual parameters, and to control these elements over time using a timeline-based animation model.
+
+The defining characteristic of the system is its focus on cinematic control. Rather than emphasizing interaction or gameplay mechanics, the engine prioritizes shot composition, motion design, and color grading. These aspects are treated as first-class design elements rather than secondary effects applied after rendering.
+
+\subsection{Aim of the Project}
+
+The primary aim of this project is to design a graphics engine architecture that supports cinematic rendering workflows while remaining conceptually accessible to developers with introductory knowledge of computer graphics.
+
+Specific goals include:
+\begin{itemize}[leftmargin=*, itemsep=3pt]
+  \item explicit representation of the graphics pipeline stages,
+  \item separation of scene logic, rendering logic, and animation control,
+  \item support for time-based parameter evaluation,
+  \item reproducible frame-based output suitable for offline processing.
+\end{itemize}
+
+\subsection{Scope and Boundaries}
+
+To ensure that the project remains feasible within the duration of a single academic term, the scope is intentionally constrained. The engine targets small to medium-sized scenes and avoids computationally expensive techniques such as global illumination or physics-based simulation.
+
+The project scope includes:
+\begin{itemize}[leftmargin=*, itemsep=3pt]
+  \item real-time rendering using a programmable graphics pipeline,
+  \item basic lighting and material models,
+  \item timeline-driven animation control,
+  \item post-processing for cinematic stylization,
+  \item image-sequence-based export.
+\end{itemize}
+
+Features such as networking, complex editor tooling, and advanced rendering techniques are explicitly excluded from the scope.
+
+\subsection{User Interface and User Experience Considerations}
+
+Although the system is not intended to be a full-featured commercial editor, a minimal yet structured user interface is considered an essential component of the project. The interface is designed primarily as an inspection and control layer rather than a content creation environment.
+
+The UI follows a panel-based layout, where scene hierarchy, object properties, timeline controls, and rendering parameters are presented in separate, clearly defined regions. This separation mirrors the internal modular architecture of the engine and helps users build a mental model of how different subsystems interact.
+
+User interaction prioritizes clarity and predictability over visual complexity. Parameters such as camera position, lens properties, transform values, and animation keyframes are exposed through direct numerical input and simple sliders. Real-time feedback is provided during playback, while frame-accurate evaluation is enforced during export operations.
+
+From a user experience perspective, the interface aims to reduce cognitive load by limiting available actions to those relevant to the current workflow stage. For example, animation controls are emphasized during timeline editing, while rendering and export options are foregrounded during final output preparation. This design supports focused cinematic workflows without overwhelming the user.
+
+% ==========================================================
+\section{Literature Review}
+
+The design of graphics engines has been extensively explored in both academic research and industry-oriented literature. Foundational computer graphics textbooks describe the mathematical and algorithmic basis of rendering pipelines, including coordinate transformations, shading models, and rasterization techniques. These works emphasize the importance of understanding the full rendering process as a sequence of well-defined stages.
+
+In industry, modern game engines provide highly optimized and feature-rich rendering systems. While these engines offer significant practical value, their complexity and abstraction layers often limit their usefulness as educational tools. Engine architectures described in technical literature highlight the trade-off between usability and transparency, particularly in large-scale systems.
+
+Cinematic rendering workflows are traditionally supported by dedicated tools in animation and film production. These tools rely heavily on timeline-based animation, keyframe interpolation, and shot-based camera control. Academic discussions on animation systems often stress determinism and reproducibility as essential properties, especially when generating offline outputs.
+
+Recent research and technical documentation also emphasize modularity as a key design principle in engine development. Separating concerns such as scene management, rendering, and animation allows systems to evolve without introducing excessive coupling. This project adopts a similar philosophy, applying modular design principles to a compact and focused graphics engine architecture.
+
+By synthesizing concepts from academic graphics literature and practical engine design, the proposed system aims to provide a balanced approach that is both technically rigorous and pedagogically valuable.
+
+\section{Requirements Analysis}
+
+\subsection{Functional Requirements}
+
+\begin{longtable}{@{}p{0.12\textwidth}p{0.70\textwidth}p{0.18\textwidth}@{}}
+\toprule
+\textbf{FR ID} & \textbf{Requirement} & \textbf{Priority} \\
+\midrule
+\endfirsthead
+\toprule
+\textbf{FR ID} & \textbf{Requirement} & \textbf{Priority} \\
+\midrule
+\endhead
+\midrule
+\endfoot
+\bottomrule
+\endlastfoot
+
+FR1 & The system shall initialize an OpenGL rendering context and window. & Must \\
+FR2 & The system shall support shader compilation and management. & Must \\
+FR3 & The system shall render 3D meshes with basic materials. & Must \\
+FR4 & The system shall provide a configurable camera system. & Must \\
+FR5 & The system shall manage a scene composed of entities and components. & Must \\
+FR6 & The system shall support timeline-based transform animation. & Must \\
+FR7 & The system shall allow time-based camera parameter control. & Should \\
+FR8 & The system shall apply post-processing effects. & Must \\
+FR9 & The system shall export rendered frames as images. & Must \\
+FR10 & The system shall provide an editor-style interface for inspection. & Should \\
+\end{longtable}
+
+\subsection{Non-Functional Requirements}
+
+\begin{table}[h!]
+\centering
+\begin{tabularx}{\textwidth}{@{}L{0.18\textwidth}Y L{0.20\textwidth}@{}}
+\toprule
+Category & Requirement & Target \\
+\midrule
+Performance & Responsive rendering for demo scenes & 30--60 FPS \\
+Reliability & Stable execution without crashes & Stable sessions \\
+Maintainability & Modular and readable architecture & Clean design \\
+Portability & Multi-platform build support & Windows / Linux \\
+Reproducibility & Deterministic rendering output & Repeatable frames \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+% ==========================================================
+% ==========================================================
+\section{System Design and Architecture}
+
+\subsection{Overall Architectural Structure}
+
+The engine is designed using a layered modular architecture. Each layer encapsulates a specific responsibility and communicates with other layers through well-defined interfaces. This structure improves maintainability and supports incremental development.
+
+At the highest level, the architecture consists of:
+\begin{itemize}[leftmargin=*, itemsep=3pt]
+  \item a core layer responsible for application lifecycle management,
+  \item a scene layer managing spatial and logical representation,
+  \item a rendering layer implementing the graphics pipeline,
+  \item an animation layer controlling time-based behavior,
+  \item an output layer responsible for frame export.
+\end{itemize}
+
+\subsection{Rendering Pipeline Design}
+
+The rendering pipeline follows a traditional forward-rendering approach. Scene geometry is transformed from object space to screen space through a sequence of matrix operations. Lighting calculations are performed in shader programs, and the resulting image is written to a framebuffer.
+
+\begin{figure}[h!]
+\centering
+
+\fbox{\parbox{\textwidth}{\includegraphics[width=\textwidth]{Figures/1.Figure/Gemini_Generated_Image_bx0xhobx0xhobx0x.jpg}}}
+\caption{High-level rendering pipeline structure}
+\label{fig:pipeline}
+\end{figure}
+
+This design ensures that the rendering process remains understandable while providing sufficient flexibility for cinematic extensions.
+
+\subsection{Timeline and Animation Design}
+
+The animation system evaluates scene parameters as a function of time. Rather than embedding animation logic directly into objects, the system uses a timeline abstraction composed of tracks and keyframes.
+
+\begin{subfigure}[h!]
+\centering
+\includegraphics[width=0.7\linewidth]{Figures/1.Figure/Gemini_Generated_Image_fp2izrfp2izrfp2i.jpg}
+\caption{Conceptual timeline-based animation model}
+\label{fig:timeline}
+\end{subfigure}
+
+This approach allows consistent and deterministic animation playback, which is essential for frame-based rendering and export.
+\subsection{System Capabilities and Promised Features}
+
+The engine is designed to provide a clearly defined set of capabilities that align with its cinematic focus. Rather than offering a broad feature set, the system emphasizes reliability, determinism, and explicit control over visual output.
+
+Key features promised by the system include:
+\begin{itemize}[leftmargin=*, itemsep=3pt]
+  \item frame-accurate camera motion and parameter evaluation,
+  \item deterministic animation playback independent of hardware performance,
+  \item explicit control over color composition and post-processing stages,
+  \item reproducible rendering results suitable for offline pipelines,
+  \item modular subsystems that can be extended without architectural restructuring.
+\end{itemize}
+
+The system explicitly does not promise real-time interactivity at scale, asset marketplace integration, or artist-oriented automation tools. These limitations are intentional and serve to keep the engine conceptually transparent and technically manageable within the project constraints.
+\subsection{Design Philosophy and Realistic Constraints}
+
+The project adopts a pragmatic design philosophy grounded in academic feasibility and technical realism. Architectural decisions are guided by educational clarity and system robustness rather than performance optimization or feature completeness.
+
+All components are designed with explicit boundaries and clearly defined responsibilities. This avoids hidden dependencies and supports systematic reasoning about system behavior. Where trade-offs arise, simplicity and maintainability are favored over advanced but opaque solutions.
+
+The engine is not positioned as a production-ready alternative to existing tools. Instead, it is conceived as a controlled experimental environment where design decisions can be traced, evaluated, and reasoned about. This framing ensures that the project remains aligned with its academic objectives while still delivering a functional and coherent system.
+
+% ==========================================================
+
+% ==========================================================
+\section{Visualization and Interface Design Concept}
+
+\subsection{Overall Interface Design Philosophy}
+
+The interface design of the system, titled \textit{KINETIC Cine-Engine}, is conceived as an integral extension of the engine’s cinematic rendering philosophy. Rather than functioning as a generic technical control panel, the interface is designed to support prolonged creative workflows and to foreground artistic decision-making.
+
+A dark-mode aesthetic dominates the interface, utilizing deep gray and black tones to reduce visual fatigue during extended usage. Accent colors such as electric blue and vivid magenta are selectively employed to indicate active elements, selected objects, and keyframes. These colors also serve a symbolic role by reinforcing the engine’s graphical and computational nature. Typography is intentionally technical and minimal, prioritizing legibility and visual neutrality.
+
+The layout follows a fully modular structure. Panels can be docked, tabbed, or detached into floating windows, allowing users to adapt the workspace to different stages of the cinematic workflow. This modularity reflects the internal architecture of the engine and reinforces a clear separation of responsibilities between subsystems.
+
+\subsection{Conceptual Visualization of the Interface}
+\begin{figure}[h!]
+    \centering
+    
+    \begin{subfigure}{\textwidth}
+        \centering
+        \includegraphics[width=\textwidth]{Figures/1.Figure/Gemini_Generated_Image_7ewehr7ewehr7ewe.png}
+        \caption{Dark mode interface of the KINETIC Cine-Engine, emphasizing cinematic focus through low-luminance panels and high-contrast accent colors.}
+        \label{fig:ui_dark}
+    \end{subfigure}
+    
+    \vspace{0.8em}
+    
+    \begin{subfigure}{\textwidth}
+        \centering
+        \includegraphics[width=\textwidth]{Figures/1.Figure/Gemini_Generated_Image_9kf2su9kf2su9kf2.png}
+        \caption{Light mode interface of the KINETIC Cine-Engine, optimized for high-clarity inspection and parameter readability.}
+        \label{fig:ui_light}
+    \end{subfigure}
+    
+    \caption{Conceptual interface design of the KINETIC Cine-Engine, demonstrating dark and light mode variants of the cinematic grading workspace.}
+    \label{fig:ui_concept}
+\end{figure}
+Figure-based visualization of the interface represents a snapshot of the \textit{Composition \& Grading} workspace. The central area is dominated by a large viewport displaying a stylized three-dimensional animated scene. The scene depicts a low-poly, cel-shaded protagonist traversing a neon-lit, abstract cityscape, evoking the visual language of graphic novels and stylized cinematic animation.
+
+The viewport includes cinematic overlays such as safe-frame guides and aspect ratio indicators. A render state label, for example \texttt{RENDER PREVIEW: STYLIZED\_NOIR\_V4}, communicates the active visual configuration and reinforces the deterministic nature of the rendering pipeline.
+
+Surrounding interface elements emphasize technical precision and artistic control, presenting the system as a professional-grade cinematic tool rather than a simplified educational interface.
+
+\subsection{Central Focus: Stylized Viewport}
+
+The viewport functions as the primary visual feedback mechanism of the engine. Its purpose is to provide an immediate and deterministic preview of the final stylized output rather than a neutral or diagnostic representation of geometry.
+
+Unlike conventional engines that rely on flat shaded or neutral gray previews, the viewport closely approximates the final rendered result. This includes stylized lighting, non-photorealistic shading, and post-processing effects. Cinematic composition aids such as rule-of-thirds grids and aspect ratio guides are permanently visible, emphasizing shot composition as a core design concern.
+
+This approach ensures that compositional and aesthetic decisions are made early and remain consistent throughout the animation and rendering process.
+
+\subsection{Cinematic Core Panel}
+
+The right-hand side of the interface is dedicated to the \textit{Cinematic Core} panel, which represents the conceptual heart of the system. This design choice reflects the project’s guiding principle that composition and color are not secondary effects, but primary design elements.
+
+The \textit{Color \& Look Development} tab provides professional-grade color grading tools inspired by established cinematic workflows. These include lift, gamma, and gain color wheels, RGB curve editors, and support for look-up table (LUT) management. Through these tools, users can dramatically alter the emotional tone of a scene without modifying its underlying geometry.
+
+Adjacent to this, the \textit{Composition} tab focuses on camera-centric parameters such as focal length, depth of field, and lens behavior. Visual feedback mechanisms allow users to adjust these parameters intuitively while maintaining precise numerical control.
+
+\subsection{Timeline and Graph Editor}
+
+Positioned beneath the viewport, the timeline and graph editor constitute the temporal backbone of the system. All animated parameters, including object transforms, camera motion, atmospheric effects, and color grading values, are evaluated through this timeline-based model.
+
+To emphasize motion design, the graph editor is visible by default alongside traditional keyframe tracks. Bézier curves with editable handles allow users to precisely control acceleration, deceleration, and transitional behavior over time. This design supports both physical motion and abstract parameter animation, such as gradual color shifts or atmospheric intensity changes.
+
+The deterministic evaluation of the timeline ensures that rendered output remains reproducible across playback and export sessions.
+
+\subsection{Scene Hierarchy and Structural Organization}
+
+The left-hand panel presents the scene hierarchy, organizing geometric objects, camera rigs, and modifier stacks in a structured tree representation. This hierarchy exposes the modular nature of the system and clearly communicates parent-child relationships and applied visual modifiers.
+
+Modifiers such as stylized shading or post-processing effects are displayed as stacked components beneath their associated entities. This structure reinforces transparency by making all applied transformations and visual effects explicitly visible and editable.
+
+\subsection{Design Intent and User Experience Goals}
+
+The interface design ultimately aims to position the user as a cinematic director rather than a low-level system operator. Technical complexity is not hidden, but it is presented in a structured and visually coherent manner that supports creative intent.
+
+By emphasizing color, composition, and motion as first-class controls, the interface allows users to shape the emotional and visual character of a scene directly. This design aligns with the project’s broader goal of enabling cinematic storytelling through a deterministic and architecturally transparent graphics engine.
+
+\section{Modeling}
+\subsection{User Interaction Model}
+
+The interaction model of the system is based on explicit user intent rather than implicit behavior. Users directly manipulate scene elements, animation parameters, and rendering settings through well-defined commands and UI actions.
+
+There is no autonomous system behavior that modifies user-defined data without explicit instruction. This design choice ensures predictability and supports reproducible output, which is a core requirement of cinematic rendering workflows.
+
+The user interaction model also reinforces the educational nature of the system by making all state changes observable and traceable. Each modification to the scene or timeline directly corresponds to a measurable change in rendered output, strengthening the connection between conceptual understanding and visual result.
+
+\subsection{Use-Case Diagrams}
+
+Use-case diagrams illustrate the interaction between the user and the graphics engine. The primary actor is the user, who defines scenes, configures animation parameters, and initiates rendering or export operations.
+\begin{figure}[h!]
+    \centering
+    \includegraphics[width=0.7\linewidth]{Figures/Adsız tasarım.png}
+    \caption{Use-case diagram of the graphics engine}
+    \label{fig:placeholder}
+\end{figure}
+
+\subsection{Sequence Diagrams}
+
+Sequence diagrams capture the dynamic behavior of the system during key operations. These diagrams emphasize the order of interactions between subsystems such as the scene manager, renderer, and animation controller.
+
+\begin{figure}[h!]
+    \centering
+    \includegraphics[width=0.7\linewidth]{Figures/Blank diagram - Page 1.png}
+    \caption{Sequence diagram of the graphics engine}
+    \label{fig:placeholder}
+\end{figure}
+\clearpage
+\subsection{Class Diagrams}
+\FloatBarrier
+Class diagrams represent the static structure of the system. Core classes include Scene, Entity, Component, Renderer, Camera, and Timeline.
+\begin{figure}[h!]
+\centering
+% Example: class_diagram.pdf
+\includegraphics[width=0.7\textwidth]{Figures/görsel_2025-12-18_234536615.png}
+\caption{Class Diagram of the Engine Architecture }
+\label{fig:class}
+\end{figure}
+
+% ==========================================================
+\section{Conclusion and Future Work}
+
+This report has presented a comprehensive analysis and design of a cinematic-oriented graphics engine. The system architecture, requirements, and modeling approaches have been detailed to demonstrate a clear and feasible development plan.
+
+Future work will focus on implementing the designed components and validating the architectural decisions through practical development. Additional improvements may include enhanced post-processing effects, richer animation interpolation methods, and improved editor usability. The modular structure of the engine ensures that such extensions can be integrated without compromising system clarity or stability.
+
+\clearpage
+\begin{thebibliography}{9}
+
+\bibitem{opengl}
+Khronos Group, \textit{OpenGL Programming Guide}, Addison-Wesley.
+
+\bibitem{graphics}
+E. Angel and D. Shreiner, \textit{Interactive Computer Graphics}, Pearson Education.
+
+\bibitem{realtime}
+T. Akenine-Möller et al., \textit{Real-Time Rendering}, CRC Press.
+
+\bibitem{engine}
+J. Gregory, \textit{Game Engine Architecture}, CRC Press.
+
+\end{thebibliography}
